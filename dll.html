@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>FiveM DLL Checker</title>
+
+<style>
+body{
+    font-family:Arial,Helvetica,sans-serif;
+    background:#1e1e1e;
+    color:white;
+    max-width:1200px;
+    margin:auto;
+    padding:20px;
+}
+
+textarea{
+    width:100%;
+    height:350px;
+    background:#2a2a2a;
+    color:white;
+    border:1px solid #555;
+    padding:10px;
+}
+
+button{
+    margin-top:10px;
+    padding:10px 20px;
+    background:#0d6efd;
+    color:white;
+    border:none;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#0b5ed7;
+}
+
+.result{
+    margin-top:20px;
+    padding:15px;
+    background:#2a2a2a;
+    border-radius:5px;
+}
+
+.good{
+    color:#4caf50;
+}
+
+.bad{
+    color:#ff5c5c;
+}
+</style>
+</head>
+
+<body>
+
+<h1>FiveM DLL Checker</h1>
+
+<p>Paste the DLL/module list below and click Check.</p>
+
+<textarea id="input"></textarea>
+
+<br>
+<button onclick="checkDlls()">Check DLLs</button>
+
+<div id="results" class="result"></div>
+
+<script>
+
+const standardDlls = [
+"ADHESIVE.DLL",
+"ADVAPI32.DLL",
+"BCRYPT.DLL",
+"BCRYPTPRIMITIVES.DLL",
+"BOTAN.DLL",
+"CFGMGR32.DLL",
+"CFX_CURL_X86_64.DLL",
+"CITILAUNCH_TLSDUMMY.DLL",
+"CITIZEN-RESOURCES-CLIENT.DLL",
+"CITIZEN-RESOURCES-CORE.DLL",
+"COMBASE.DLL",
+"CONCRT140.DLL",
+"CONHOST-V2.DLL",
+"CORERT.DLL",
+"CRYPT32.DLL",
+"CRYPTBASE.DLL",
+"CRYPTSP.DLL",
+"D2D1.DLL",
+"D3D11.DLL",
+"D3DCOMPILER_47.DLL",
+"DBGCORE.DLL",
+"DBGHELP.DLL",
+"DHCPCSVC.DLL",
+"DNSAPI.DLL",
+"DSPARSE.DLL",
+"DWMAPI.DLL",
+"DWRITE.DLL",
+"DXGI.DLL",
+"GDI32.DLL",
+"GDI32FULL.DLL",
+"GTA-CORE-FIVE.DLL",
+"HTTP-CLIENT.DLL",
+"ICUI18N.DLL",
+"ICUUC.DLL",
+"IMAGEHLP.DLL",
+"IMGUI.DLL",
+"IMM32.DLL",
+"IPHLPAPI.DLL",
+"KERNEL.APPCORE.DLL",
+"KERNEL32.DLL",
+"KERNELBASE.DLL",
+"LEGITIMACY.DLL",
+"LIBUV.DLL",
+"MOJO.DLL",
+"MSASN1.DLL",
+"MSVCP140.DLL",
+"MSVCP_WIN.DLL",
+"MSVCRT.DLL",
+"MSWSOCK.DLL",
+"NET-BASE.DLL",
+"NET-HTTP-SERVER.DLL",
+"NET-TCP-SERVER.DLL",
+"NET.DLL",
+"NSI.DLL",
+"NTDLL.DLL",
+"NUI-CORE.DLL",
+"NVAPI64.DLL",
+"OLE32.DLL",
+"OLEAUT32.DLL",
+"PDH.DLL",
+"POOL-SIZES-STATE.DLL",
+"POWRPROF.DLL",
+"PROFAPI.DLL",
+"PROPSYS.DLL",
+"RAGE-ALLOCATOR-FIVE.DLL",
+"RAGE-DEVICE-FIVE.DLL",
+"RAGE-GRAPHICS-FIVE.DLL",
+"RAGE-INPUT-FIVE.DLL",
+"RAGE-NUTSNBOLTS-FIVE.DLL",
+"RAGE-SCRIPTING-FIVE.DLL",
+"RPCRT4.DLL",
+"SCRIPTING-GTA.DLL",
+"SECHOST.DLL",
+"SETUPAPI.DLL",
+"SHCORE.DLL",
+"SHELL32.DLL",
+"SHLWAPI.DLL",
+"UCRTBASE.DLL",
+"UMPDC.DLL",
+"USER32.DLL",
+"USERENV.DLL",
+"V8-9.3.345.16.DLL",
+"VCRUNTIME140.DLL",
+"VCRUNTIME140_1.DLL",
+"VERSION.DLL",
+"VFS-CORE.DLL",
+"WIN32U.DLL",
+"WINDOWS.STORAGE.DLL",
+"WINDOWSCODECS.DLL",
+"WININET.DLL",
+"WINMM.DLL",
+"WINTRUST.DLL",
+"WS2_32.DLL"
+];
+
+function checkDlls() {
+
+    const text = document.getElementById("input").value.toUpperCase();
+
+    const foundDlls = new Set();
+
+    const dllMatches = text.match(/[A-Z0-9_.-]+\.DLL/g);
+
+    if(dllMatches){
+        dllMatches.forEach(dll => foundDlls.add(dll));
+    }
+
+    const missing = standardDlls.filter(
+        dll => !foundDlls.has(dll)
+    );
+
+    const additional = [...foundDlls].filter(
+        dll => !standardDlls.includes(dll)
+    );
+
+    let html = "";
+
+    if(missing.length === 0 && additional.length === 0){
+        html += "<h2 class='good'>✓ DLL List Matches Known FiveM Baseline</h2>";
+    }
+
+    if(missing.length){
+        html += "<h3 class='bad'>Missing Standard DLLs</h3><ul>";
+        missing.forEach(dll=>{
+            html += `<li>Missing standard .dll [${dll}]</li>`;
+        });
+        html += "</ul>";
+    }
+
+    if(additional.length){
+        html += "<h3 class='bad'>Additional DLLs Found</h3><ul>";
+        additional.forEach(dll=>{
+            html += `<li>Additional dll found {${dll}}</li>`;
+        });
+        html += "</ul>";
+    }
+
+    document.getElementById("results").innerHTML = html;
+}
+
+</script>
+
+</body>
+</html>
